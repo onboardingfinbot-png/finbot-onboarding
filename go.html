@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FinBot</title>
+<style>body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#2b3238;background:#fff;text-align:center;padding:60px 16px}</style></head>
+<body><div id="m">מעבירים אתכם…</div>
+<script>
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwH0tLuHNZsxfgZcmh5swDd5glUT-1KkNfU2agh3nAdZqn2lMVPDp0PXll6skPXB8U/exec';
+  var q = new URLSearchParams(location.search), u = q.get('u') || '', k = q.get('k') || '', t = q.get('t') || '';
+  var ok = /^https:\/\/([a-z0-9-]+\.)*(apple\.com|google\.com|youtube\.com|youtu\.be|helpjuice\.com|finbot\.co\.il|wa\.me|github\.io)(\/|$)/i.test(u);
+  var done = false;
+  function go() { if (done) return; done = true; if (ok) location.replace(u); else document.getElementById('m').textContent = 'הקישור לא תקין'; }
+  if (k && t) {
+    try {
+      fetch(API + '?a=click&k=' + encodeURIComponent(k) + '&t=' + encodeURIComponent(t) + '&fmt=json', { mode: 'no-cors', keepalive: true, credentials: 'omit' }).then(go, go);
+    } catch (e) { go(); }
+    setTimeout(go, 1500);
+  } else go();
+})();
+</script></body></html>
