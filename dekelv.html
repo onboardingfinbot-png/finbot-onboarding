@@ -397,8 +397,14 @@ body{overflow-x:hidden}
 
   <section class="help">
     <div class="inner">
-    <h2>הדרכה <b>טלפונית?</b></h2>
-    <p>משאירים פרטים ונציג יחזור אליכם.</p>
+    <div id="okbox" style="display:none">
+      <h2>הסתדרתם עם <b>ההתחברות?</b></h2>
+      <p>ספרו לנו בלחיצה אחת – זה עוזר לנו לוודא שהכול עובד.</p>
+      <a class="btn" id="okbtn" href="#" style="background:#d0ff6d;color:#15171a">כן, הסתדרתי ✓</a>
+      <p style="margin-top:22px">עדיין לא? רוצים הדרכה טלפונית?</p>
+    </div>
+    <div id="helphead"><h2>הדרכה <b>טלפונית?</b></h2>
+    <p>משאירים פרטים ונציג יחזור אליכם.</p></div>
     <!-- הקישור לטופס של המשרד: לשונית "משרדים ומנהלי תיק", עמודה E -->
     <a class="btn" href="https://onboardingfinbot-png.github.io/finbot-onboarding/form.html?o=dekelv&amp;s=%D7%93%D7%A3%20%D7%A9%D7%99%D7%95%D7%95%D7%A7%D7%99" target="_blank" rel="noopener">אבקש שנציג יחזור אליי</a>
     </div>
@@ -434,5 +440,6 @@ body{overflow-x:hidden}
   document.getElementById('ytbtn').addEventListener('click',function(){play();document.querySelector('.phone').scrollIntoView({behavior:'smooth',block:'center'});});
 })();
 </script>
+<script>(function(){var k=new URLSearchParams(location.search).get('k');if(k&&/^[a-f0-9]{8,40}$/.test(k)){document.getElementById('okbtn').href='ok.html?a=ok&k='+k;document.getElementById('okbox').style.display='';document.getElementById('helphead').style.display='none';}})();</script>
 </body>
 </html>
