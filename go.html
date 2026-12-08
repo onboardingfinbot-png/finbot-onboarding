@@ -6,9 +6,23 @@
 (function () {
   var API = 'https://script.google.com/macros/s/AKfycbwH0tLuHNZsxfgZcmh5swDd5glUT-1KkNfU2agh3nAdZqn2lMVPDp0PXll6skPXB8U/exec';
   var q = new URLSearchParams(location.search), u = q.get('u') || '', k = q.get('k') || '', t = q.get('t') || '';
-  var ok = /^https:\/\/([a-z0-9-]+\.)*(apple\.com|google\.com|youtube\.com|youtu\.be|helpjuice\.com|finbot\.co\.il|wa\.me|github\.io)(\/|$)/i.test(u);
+  // רק הכתובות שהמערכת באמת שולחת. כתובת או מספר וואטסאפ חדשים: להוסיף כאן.
+  function safeUrl(raw) {
+    var x;
+    if (!/^https:\/\//i.test(raw)) return '';
+    try { x = new URL(raw); } catch (e) { return ''; }
+    if (x.protocol !== 'https:' || x.username || x.password || x.port) return '';
+    var h = x.hostname, p = x.pathname;
+    var ok = h === 'apps.apple.com' || h === 'play.google.com' || h === 'youtu.be' ||
+      h === 'finbot.helpjuice.com' || h === 'finbot.co.il' || /\.finbot\.co\.il$/.test(h) ||
+      ((h === 'www.youtube.com' || h === 'youtube.com') && (p === '/watch' || p === '/playlist')) ||
+      (h === 'wa.me' && /^\/(972546850133|972549781187)$/.test(p)) ||
+      (h === 'onboardingfinbot-png.github.io' && p.indexOf('/finbot-onboarding/') === 0);
+    return ok ? x.href : '';
+  }
+  var target = safeUrl(u), ok = !!target;
   var done = false;
-  function go() { if (done) return; done = true; if (ok) location.replace(u); else document.getElementById('m').textContent = 'הקישור לא תקין'; }
+  function go() { if (done) return; done = true; if (ok) location.replace(target); else document.getElementById('m').textContent = 'הקישור לא תקין'; }
   if (k && t) {
     try {
       fetch(API + '?a=click&k=' + encodeURIComponent(k) + '&t=' + encodeURIComponent(t) + '&fmt=json', { mode: 'no-cors', keepalive: true, credentials: 'omit' }).then(go, go);
