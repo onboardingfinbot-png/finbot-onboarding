@@ -6,11 +6,11 @@
 <meta charset="utf-8">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Hebrew:wght@400;500;600&family=Noto+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--orange:#f85c32;--orange-dk:#c33b16;--green:#d0ff6d;--ink:#15171a;--charcoal:#353a3f;--deep:#1f2226;--g50:#f4f6f8;--g100:#e9ecef;--g200:#d8dde2;--g500:#646b74;--g600:#454b53;--err:#c62828}
 *{box-sizing:border-box}
-body{margin:0;background:var(--g50);font-family:'Noto Sans Hebrew',system-ui,sans-serif;color:var(--charcoal);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--g50);font-family:'Noto Sans Hebrew','Noto Sans',system-ui,sans-serif;color:var(--charcoal);-webkit-font-smoothing:antialiased}
 .page{max-width:640px;margin:32px auto;background:#fff;border:1px solid var(--g100);border-radius:20px;overflow:hidden;box-shadow:0 2px 4px rgba(21,23,26,.04),0 8px 16px rgba(21,23,26,.06)}
 .hero{position:relative;overflow:hidden;background:var(--deep);padding:34px 40px 78px}
 .hero .dots{position:absolute;top:18px;left:18px}
@@ -32,6 +32,8 @@ form{padding:28px 40px 36px;display:flex;flex-direction:column;gap:18px}
 .opt{color:var(--g500);font-weight:400;font-size:12px}
 input[type=text],input[type=tel],input[type=email],textarea{font:inherit;font-size:15px;font-weight:400;padding:12px 14px;border:1px solid var(--g200);border-radius:12px;background:#fff;color:var(--ink);min-height:48px;width:100%}
 input[type=tel],input[type=email]{direction:ltr;text-align:right}
+html[dir=ltr] input[type=tel],html[dir=ltr] input[type=email]{text-align:left}
+html[dir=ltr] .hero .dots{left:auto;right:18px}
 textarea{min-height:90px;resize:vertical}
 input:focus,textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(248,92,50,.2)}
 .bad input{border-color:var(--err)}
@@ -107,9 +109,8 @@ html,body{overflow-x:hidden}
         <span class="msg">נא להזין כתובת מייל תקינה</span>
       </label>
     </div>
-    <label class="f" id="w-acc" hidden>שם רואה החשבון / המשרד <span class="req">*</span>
-      <input type="text" name="acc" required>
-      <span class="msg">נא למלא את שם רואה החשבון</span>
+    <label class="f" id="w-acc" hidden>שם רואה החשבון / המשרד <span class="opt">(לא חובה)</span>
+      <input type="text" name="acc">
     </label>
     <div class="row">
       <label class="f">שם העסק <span class="opt">(לא חובה)</span>
@@ -158,22 +159,78 @@ html,body{overflow-x:hidden}
   var errBox = document.getElementById('err');
   var accWrap = document.getElementById('w-acc');
 
+
+  // ---- language: he (default) / ru. Values sent to the server always stay in Hebrew ----
+  var LANG = (function () {
+    var l = q.get('l');
+    if (l === 'ru' || l === 'he') { try { localStorage.setItem('fb_lang', l); } catch (e) {} return l; }
+    try { var v = localStorage.getItem('fb_lang'); if (v === 'ru' || v === 'he') return v; } catch (e) {}
+    return 'he';
+  })();
+  var RU_MAP = {
+    'בוקר (9:00-12:00)': 'Утро (9:00–12:00)',
+    'צהריים (12:00-15:00)': 'День (12:00–15:00)',
+    'אחה"צ (15:00-18:00)': 'После обеда (15:00–18:00)',
+    'התחברות ראשונה למערכת': 'Первый вход в систему',
+    'הורדת האפליקציה': 'Скачивание приложения',
+    'הפקת מסמך הכנסה': 'Выставление документа о доходе (счёта)',
+    'שליחת הוצאות': 'Отправка расходов',
+    'אחר': 'Другое'
+  };
+  var OFFICE_RU = { brstrf: 'Торф Борис, бухгалтер' };
+  function LBL(x) { return LANG === 'ru' && RU_MAP[x] ? RU_MAP[x] : x; }
+  var S = LANG === 'ru' ? {
+    send: 'Отправить запрос на обучение', sending: 'Отправляем...',
+    fail: 'Что-то пошло не так при отправке. Попробуйте ещё раз через минуту.'
+  } : {
+    send: 'שליחת בקשה להדרכה', sending: 'שולחים...',
+    fail: 'משהו השתבש בשליחה. אפשר לנסות שוב בעוד רגע.'
+  };
+  function txt(el, t) { if (el && el.childNodes[0]) el.childNodes[0].textContent = t; }
+  function applyRu() {
+    var h = document.documentElement; h.lang = 'ru'; h.dir = 'ltr';
+    document.title = 'Запрос на обучение – FinBot';
+    document.querySelector('.chip').textContent = 'Персональное обучение';
+    document.querySelector('h1').innerHTML = 'Давайте проведём <span>обучение</span> вместе';
+    document.querySelector('.hero p').textContent = 'Оставьте свои данные, и сотрудник технической команды FinBot свяжется с вами, чтобы назначить короткий обучающий звонок.';
+    txt(document.getElementById('officeLine'), 'Совместно с ');
+    function lab(id, t, m) { var w = document.getElementById(id); txt(w, t + ' '); if (m) w.querySelector('.msg').textContent = m; }
+    lab('w-first', 'Имя', 'Пожалуйста, укажите имя');
+    lab('w-last', 'Фамилия', 'Пожалуйста, укажите фамилию');
+    lab('w-phone', 'Телефон', 'Пожалуйста, введите корректный номер телефона');
+    lab('w-email', 'Электронная почта', 'Пожалуйста, введите корректный адрес электронной почты');
+    lab('w-acc', 'Имя бухгалтера / название офиса'); document.querySelector('#w-acc .opt').textContent = '(необязательно)';
+    function opt(name, t) { var w = form.elements[name].closest('label'); txt(w, t + ' '); var o = w.querySelector('.opt'); if (o) o.textContent = '(необязательно)'; }
+    opt('biz', 'Название бизнеса');
+    opt('vat', 'Номер предпринимателя / компании');
+    opt('notes', 'Что-то ещё, что нам важно знать?');
+    var lg = form.querySelectorAll('legend');
+    txt(lg[0], 'Когда вам удобно, чтобы мы перезвонили?');
+    txt(lg[1], 'Чему вы хотите научиться? '); lg[1].querySelector('.opt').textContent = '(можно выбрать несколько)';
+    btn.textContent = S.send;
+    var d = document.getElementById('done');
+    d.querySelector('h2').textContent = 'Получили, спасибо!';
+    d.querySelector('p').textContent = 'Сотрудник технической команды FinBot свяжется с вами в ближайшее время для согласования обучения.';
+    document.querySelector('.foot').textContent = 'Данные используются только для согласования обучения.';
+  }
+
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
   function pills(id, name, type, items) {
     document.getElementById(id).innerHTML = items.map(function (x) {
-      return '<label class="pill"><input type="' + type + '" name="' + name + '" value="' + esc(x) + '"><span>' + esc(x) + '</span></label>';
+      return '<label class="pill"><input type="' + type + '" name="' + name + '" value="' + esc(x) + '"><span>' + esc(LBL(x)) + '</span></label>';
     }).join('');
   }
   // ברירת מחדל עד שהנתונים נטענים
   pills('times', 'time', 'radio', ['בוקר (9:00-12:00)', 'צהריים (12:00-15:00)', 'אחה"צ (15:00-18:00)']);
   pills('topics', 'topics', 'checkbox', ['התחברות ראשונה למערכת', 'הורדת האפליקציה', 'הפקת מסמך הכנסה', 'שליחת הוצאות', 'אחר']);
   if (!META.code) accWrap.hidden = false;
+  if (LANG === 'ru') applyRu();
 
   fetch(API + '?a=meta&o=' + encodeURIComponent(META.code) + '&s=' + encodeURIComponent(META.src), { credentials: 'omit' })
     .then(function (r) { return r.json(); })
     .then(function (m) {
       META.src = m.src || META.src;
-      if (m.office) { document.getElementById('officeName').textContent = m.office; document.getElementById('officeLine').hidden = false; accWrap.hidden = true; }
+      if (m.office) { document.getElementById('officeName').textContent = (LANG === 'ru' && OFFICE_RU[META.code]) || m.office; document.getElementById('officeLine').hidden = false; accWrap.hidden = true; }
       else accWrap.hidden = false;
       if (m.times && m.times.length) pills('times', 'time', 'radio', m.times);
       if (m.topics && m.topics.length) pills('topics', 'topics', 'checkbox', m.topics);
@@ -190,8 +247,8 @@ html,body{overflow-x:hidden}
 
   function fail() {
     btn.disabled = false;
-    btn.textContent = 'שליחת בקשה להדרכה';
-    errBox.textContent = 'משהו השתבש בשליחה. אפשר לנסות שוב בעוד רגע.';
+    btn.textContent = S.send;
+    errBox.textContent = S.fail;
     errBox.style.display = 'block';
   }
 
@@ -203,7 +260,6 @@ html,body{overflow-x:hidden}
     ok = mark('w-last', !!val('last')) && ok;
     ok = mark('w-phone', /^[0-9+\-\s]{9,15}$/.test(val('phone'))) && ok;
     ok = mark('w-email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val('email'))) && ok;
-    if (!accWrap.hidden) ok = mark('w-acc', !!val('acc')) && ok;
     if (!ok) { var first = form.querySelector('.bad input'); if (first) first.focus(); return; }
 
     var timeEl = form.querySelector('input[name=time]:checked');
@@ -214,7 +270,7 @@ html,body{overflow-x:hidden}
       time: timeEl ? timeEl.value : '', topics: topics, code: META.code, src: META.src
     };
     btn.disabled = true;
-    btn.textContent = 'שולחים...';
+    btn.textContent = S.sending;
     fetch(API, { method: 'POST', body: JSON.stringify(data), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit' })
       .then(function (r) { return r.json(); })
       .then(function (res) {
