@@ -162,6 +162,7 @@ html,body{overflow-x:hidden}
 
   // ---- language: he (default) / ru. Values sent to the server always stay in Hebrew ----
   var LANG = (function () {
+    if (META.code !== 'brstrf') return 'he'; // רוסית רק אצל בוריס טורף
     var l = q.get('l');
     if (l === 'ru' || l === 'he') { try { localStorage.setItem('fb_lang', l); } catch (e) {} return l; }
     try { var v = localStorage.getItem('fb_lang'); if (v === 'ru' || v === 'he') return v; } catch (e) {}
