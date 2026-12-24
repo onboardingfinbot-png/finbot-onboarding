@@ -412,6 +412,14 @@ body{overflow-x:hidden}
 
   <section class="sec">
     <h2 class="h2">רוצים <b>להכיר עוד?</b></h2>
+    <div class="vid">
+      <div class="phone" aria-label="סקירה על אפליקציית FinBot">
+        <div class="screen ov" style="background-image:url(https://i.ytimg.com/vi/xzT3aJcb31g/hqdefault.jpg)">
+          <button class="playbig" type="button" aria-label="סקירה על אפליקציית FinBot"></button>
+        </div>
+      </div>
+      <p class="vt">סקירה על אפליקציית FinBot</p>
+    </div>
     <div class="more">
       <a class="btn line" href="https://www.youtube.com/playlist?list=PLNuuPEDnkQlmZOD6-w1IF2JIhuMJctOdI" target="_blank" rel="noopener">סרטוני הדרכה ביוטיוב</a>
       <a class="btn line" href="https://finbot.helpjuice.com/he_IL/new-end-client" target="_blank" rel="noopener">מאגר הידע</a>
@@ -441,5 +449,6 @@ body{overflow-x:hidden}
 })();
 </script>
 <script>(function(){var k=new URLSearchParams(location.search).get('k');document.getElementById('okbtn').href=(k&&/^[a-f0-9]{8,40}$/.test(k))?'ok.html?a=ok&k='+k:'ok.html?a=ok';document.getElementById('okbox').style.display='';document.getElementById('helphead').style.display='none';})();</script>
+<script>document.querySelectorAll('.ov').forEach(function(s){s.querySelector('button').addEventListener('click',function(){s.innerHTML='<iframe src="https://www.youtube-nocookie.com/embed/xzT3aJcb31g?autoplay=1&rel=0" title="FinBot" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';});});</script>
 </body>
 </html>
